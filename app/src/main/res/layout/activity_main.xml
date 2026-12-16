@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Clean canvas: empty root container for future content.
+     System bar insets are applied to it in MainActivity, so future
+     children can never slide under the status or navigation bar. -->
+<FrameLayout
+    android:id="@+id/rootLayout"
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent" />

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only the app title lives here. No styles.xml, no colors.xml. -->
+<resources>
+    <string name="app_name">Test</string>
+</resources>
