@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Only strings here. No styles.xml, no colors.xml, no drawables. -->
 <resources>
-    <string name="app_name">Notepad</string>
+    <string name="app_name">Заметки</string>
+    <string name="all_notes">Все заметки</string>
+    <string name="search_hint">Поиск</string>
+    <string name="desc_view_toggle">Сетка или список</string>
+    <string name="desc_search">Поиск</string>
     <string name="add_note">Add note</string>
     <string name="empty_notes">No notes yet.\nPress + to add one</string>
     <string name="title_hint">Title</string>

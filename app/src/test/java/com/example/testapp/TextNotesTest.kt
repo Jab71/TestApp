@@ -37,6 +37,27 @@ class TextNotesTest {
     }
 
     @Test
+    fun notesCountLabelUsesRussianPlurals() {
+        assertEquals("1 заметка", notesCountLabel(1))
+        assertEquals("2 заметки", notesCountLabel(2))
+        assertEquals("4 заметки", notesCountLabel(4))
+        assertEquals("5 заметок", notesCountLabel(5))
+        assertEquals("11 заметок", notesCountLabel(11))
+        assertEquals("21 заметка", notesCountLabel(21))
+        assertEquals("32 заметки", notesCountLabel(32))
+        assertEquals("0 заметок", notesCountLabel(0))
+    }
+
+    @Test
+    fun sectionForGroupsByWeekAndMonth() {
+        val now = 1734307200000L // 2025-12-16T00:00:00Z-ish fixed point
+        assertEquals(0, sectionFor(now - 86400000L, now))
+        assertEquals(0, sectionFor(now - 6L * 86400000L, now))
+        assertEquals(1, sectionFor(now - 10L * 86400000L, now))
+        assertEquals(2, sectionFor(now - 60L * 86400000L, now))
+    }
+
+    @Test
     fun displayTitleFallsBackToBodyFirstLineThenUntitled() {
         assertEquals(
             "Hello",

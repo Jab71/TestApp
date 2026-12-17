@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Notepad list screen, pure AOSP: framework widgets only.
-     System bar insets are applied in MainActivity. -->
+<!-- Notes list screen modelled on stock notes apps, pure AOSP:
+     big title + count, toolbar row (view toggle / search / add),
+     grouped note cards in a scrolling column, or a plain list. -->
 <LinearLayout
     android:id="@+id/contentLayout"
     xmlns:android="http://schemas.android.com/apk/res/android"
@@ -9,25 +10,70 @@
     android:orientation="vertical"
     android:padding="16dp">
 
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:text="@string/all_notes"
+        android:textSize="28sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/countText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:gravity="center"
+        android:textColor="?android:attr/textColorSecondary" />
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
         android:gravity="center_vertical"
         android:orientation="horizontal">
+
+        <ImageButton
+            android:id="@+id/btnViewToggle"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/desc_view_toggle"
+            android:src="@android:drawable/ic_menu_sort_by_size" />
 
         <View
             android:layout_width="0dp"
             android:layout_height="1dp"
             android:layout_weight="1" />
 
+        <ImageButton
+            android:id="@+id/btnSearchToggle"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/desc_search"
+            android:src="@android:drawable/ic_menu_search" />
+
         <Button
             android:id="@+id/btnAdd"
             android:layout_width="56dp"
             android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
             android:contentDescription="@string/add_note"
             android:text="+" />
 
     </LinearLayout>
+
+    <EditText
+        android:id="@+id/searchInput"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:hint="@string/search_hint"
+        android:imeOptions="actionSearch"
+        android:inputType="text"
+        android:maxLines="1"
+        android:visibility="gone" />
 
     <TextView
         android:id="@+id/emptyText"
@@ -38,6 +84,20 @@
         android:text="@string/empty_notes"
         android:textAppearance="?android:attr/textAppearanceMedium"
         android:textColor="?android:attr/textColorSecondary" />
+
+    <ScrollView
+        android:id="@+id/gridScroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:id="@+id/sectionsLayout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+    </ScrollView>
 
     <ListView
         android:id="@+id/notesList"

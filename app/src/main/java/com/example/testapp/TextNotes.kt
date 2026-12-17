@@ -1,5 +1,7 @@
 package com.example.testapp
 
+import java.util.Calendar
+
 const val NOTES_PREFS_NAME = "aosp_notepad"
 const val NOTES_PREFS_KEY = "notes_v1"
 
@@ -22,6 +24,30 @@ fun sortedNotes(notes: List<TextNote>): List<TextNote> =
             .thenBy { it.title.lowercase() }
             .thenBy { it.id }
     )
+
+val SECTION_TITLES = listOf("За эту неделю", "В этом месяце", "Ранее")
+
+/** Russian plural for the notes counter, e.g. "1 заметка", "5 заметок". */
+fun notesCountLabel(count: Int): String {
+    val mod10 = count % 10
+    val mod100 = count % 100
+    val word = when {
+        mod10 == 1 && mod100 != 11 -> "заметка"
+        mod10 in 2..4 && mod100 !in 12..14 -> "заметки"
+        else -> "заметок"
+    }
+    return "$count $word"
+}
+
+/** 0 = this week, 1 = this month, 2 = earlier (list section index). */
+fun sectionFor(updatedAt: Long, now: Long): Int {
+    if (now - updatedAt < 7L * 24 * 60 * 60 * 1000) return 0
+    val calNow = Calendar.getInstance().apply { timeInMillis = now }
+    val calUpdated = Calendar.getInstance().apply { timeInMillis = updatedAt }
+    val sameMonth = calNow.get(Calendar.YEAR) == calUpdated.get(Calendar.YEAR) &&
+        calNow.get(Calendar.MONTH) == calUpdated.get(Calendar.MONTH)
+    return if (sameMonth) 1 else 2
+}
 
 fun displayTitle(note: TextNote): String {
     val title = note.title.trim()
