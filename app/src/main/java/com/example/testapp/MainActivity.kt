@@ -344,7 +344,7 @@ class MainActivity : AppCompatActivity() {
                 text = SECTION_TITLES[sectionIndex]
                 setTypeface(Typeface.DEFAULT_BOLD)
                 setTextAppearance(android.R.style.TextAppearance_Medium)
-                setPadding(dp(4), dp(16), dp(4), dp(8))
+                setPadding(dp(2), dp(10), dp(2), dp(4))
             }
             sectionsLayout.addView(header)
 
@@ -359,7 +359,7 @@ class MainActivity : AppCompatActivity() {
                 for (note in pair) {
                     val cellParams =
                         LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-                    cellParams.setMargins(dp(4), dp(4), dp(4), dp(4))
+                    cellParams.setMargins(dp(3), dp(3), dp(3), dp(3))
                     row.addView(buildCardCell(note, cardIndex), cellParams)
                     cardIndex++
                 }
@@ -383,9 +383,9 @@ class MainActivity : AppCompatActivity() {
         val card = MaterialCardView(this).apply {
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
-                dp(168)
+                dp(120)
             )
-            radius = dp(16).toFloat()
+            radius = dp(12).toFloat()
             cardElevation = dp(2).toFloat()
             setStrokeWidth(if (selected) dp(3) else 0)
             setStrokeColor(
@@ -393,11 +393,11 @@ class MainActivity : AppCompatActivity() {
             )
         }
         val preview = TextView(this).apply {
-            text = note.body.ifBlank { note.title }
+            text = note.body
             textSize = 16f * note.scale
-            maxLines = 9
+            maxLines = 5
             ellipsize = android.text.TextUtils.TruncateAt.END
-            setPadding(dp(12), dp(12), dp(12), dp(12))
+            setPadding(dp(8), dp(8), dp(8), dp(8))
         }
         card.addView(preview)
 
@@ -418,7 +418,7 @@ class MainActivity : AppCompatActivity() {
             setTextAppearance(android.R.style.TextAppearance_Medium)
             maxLines = 1
             ellipsize = android.text.TextUtils.TruncateAt.END
-            setPadding(dp(4), dp(8), dp(4), 0)
+            setPadding(dp(2), dp(4), dp(2), 0)
         }
         cell.addView(title)
 
