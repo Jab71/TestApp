@@ -1,5 +1,6 @@
 package com.example.testapp
 
+import android.annotation.SuppressLint
 import android.os.Build
 import android.view.View
 import android.view.WindowInsets
@@ -10,6 +11,7 @@ import android.view.WindowInsets
  * navigation bar (bottom), status bar / notification shade (top) or a
  * camera cutout (sides). Pure framework API; pre-API-30 fallback included.
  */
+@SuppressLint("NewApi")
 fun applySystemBarInsets(root: View) {
     val baseLeft = root.paddingLeft
     val baseTop = root.paddingTop

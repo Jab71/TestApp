@@ -58,6 +58,34 @@ class TextNotesTest {
     }
 
     @Test
+    fun plainTextStripsTagsAndEntities() {
+        assertEquals(
+            "Hello bold & world",
+            plainText("<p>Hello <b>bold</b> &amp; world</p>")
+        )
+        assertEquals("a < b", plainText("a &lt; b"))
+        assertEquals("plain", plainText("plain"))
+    }
+
+    @Test
+    fun wordCountLabelUsesRussianPlurals() {
+        assertEquals("0 слов", wordCountLabel(""))
+        assertEquals("1 слово", wordCountLabel("one"))
+        assertEquals("2 слова", wordCountLabel("one two"))
+        assertEquals("5 слов", wordCountLabel("a b c d e"))
+        assertEquals("3 слова", wordCountLabel("<p>one <b>two</b> three</p>"))
+    }
+
+    @Test
+    fun expandSelectionToWordAndLineStart() {
+        assertEquals(Pair(6, 11), expandSelectionToWord("hello world", 7, 7))
+        assertEquals(Pair(0, 5), expandSelectionToWord("hello world", 2, 2))
+        assertEquals(Pair(2, 4), expandSelectionToWord("hello world", 2, 4))
+        assertEquals(6, lineStart("hello\nworld", 8))
+        assertEquals(0, lineStart("hello\nworld", 3))
+    }
+
+    @Test
     fun displayTitleFallsBackToBodyFirstLineThenUntitled() {
         assertEquals(
             "Hello",

@@ -239,7 +239,7 @@ class MainActivity : AppCompatActivity() {
         val snapshotNotes = notes.toList()
         AlertDialog.Builder(this)
             .setTitle(R.string.delete_title)
-            .setMessage(getString(R.string.selected_count, snapshot.size))
+            .setMessage(resources.getQuantityString(R.plurals.selected_count, snapshot.size, snapshot.size))
             .setPositiveButton(R.string.delete) { _, _ ->
                 val remaining = notes.filterNot { it.id in snapshot }
                 notes.clear()
@@ -271,7 +271,7 @@ class MainActivity : AppCompatActivity() {
         } else {
             notes.filter {
                 it.title.contains(query, ignoreCase = true) ||
-                    it.body.contains(query, ignoreCase = true)
+                    plainText(it.body).contains(query, ignoreCase = true)
             }
         }
         displayNotes.clear()
@@ -280,7 +280,11 @@ class MainActivity : AppCompatActivity() {
         adapter.notifyDataSetChanged()
 
         selectionBar.visibility = if (selectionMode) View.VISIBLE else View.GONE
-        selectedCountText.text = getString(R.string.selected_count, selectedIds.size)
+        selectedCountText.text = resources.getQuantityString(
+            R.plurals.selected_count,
+            selectedIds.size,
+            selectedIds.size
+        )
         btnEditSelected.isEnabled = selectedIds.size == 1
 
         val empty = filtered.isEmpty()
@@ -343,7 +347,7 @@ class MainActivity : AppCompatActivity() {
             val header = TextView(this).apply {
                 text = SECTION_TITLES[sectionIndex]
                 setTypeface(Typeface.DEFAULT_BOLD)
-                setTextAppearance(android.R.style.TextAppearance_Medium)
+                textSize = 16f
                 setPadding(dp(2), dp(10), dp(2), dp(4))
             }
             sectionsLayout.addView(header)
@@ -393,7 +397,7 @@ class MainActivity : AppCompatActivity() {
             )
         }
         val preview = TextView(this).apply {
-            text = note.body
+            text = plainText(note.body)
             textSize = 16f * note.scale
             maxLines = 5
             ellipsize = android.text.TextUtils.TruncateAt.END
@@ -415,7 +419,7 @@ class MainActivity : AppCompatActivity() {
         val title = TextView(this).apply {
             text = displayTitle(note)
             setTypeface(Typeface.DEFAULT_BOLD)
-            setTextAppearance(android.R.style.TextAppearance_Medium)
+            textSize = 16f
             maxLines = 1
             ellipsize = android.text.TextUtils.TruncateAt.END
             setPadding(dp(2), dp(4), dp(2), 0)
@@ -442,8 +446,10 @@ class MainActivity : AppCompatActivity() {
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> v.animate().scaleX(0.97f).scaleY(0.97f)
                     .setDuration(120L).start()
-                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL ->
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    v.performClick()
                     v.animate().scaleX(1f).scaleY(1f).setDuration(150L).start()
+                }
             }
             false
         }
@@ -494,7 +500,7 @@ class MainActivity : AppCompatActivity() {
             }
 
             row.findViewById<TextView>(R.id.noteName).text = displayTitle(note)
-            row.findViewById<TextView>(R.id.noteMeta).text = note.body
+            row.findViewById<TextView>(R.id.noteMeta).text = plainText(note.body)
             row.findViewById<TextView>(R.id.noteDate).text =
                 if (note.updatedAt > 0) {
                     SimpleDateFormat("dd.MM.yyyy HH:mm", Locale.getDefault())

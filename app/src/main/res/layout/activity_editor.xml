@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Material editor: toolbar with back navigation, outlined text
-     fields, bottom text-size toolbar. Pinch-to-zoom is wired in
-     EditorActivity via ScaleGestureDetector. -->
+<!-- Material editor: toolbar, outlined title/body fields, a bottom
+     formatting toolbar (checklist, bold/italic/underline/strike,
+     font size, undo/redo, word count) and a zoom row. Pinch-to-zoom
+     is wired in EditorActivity via ScaleGestureDetector. -->
 <LinearLayout
     android:id="@+id/contentLayout"
     xmlns:android="http://schemas.android.com/apk/res/android"
@@ -66,7 +67,128 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="4dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnChecklist"
+                android:layout_width="40dp"
+                android:layout_height="wrap_content"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:contentDescription="@string/desc_checklist"
+                android:minHeight="36dp"
+                android:minWidth="0dp"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
+                android:textSize="16sp"
+                android:text="@string/sym_checklist" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnBold"
+                android:layout_width="40dp"
+                android:layout_height="wrap_content"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:minHeight="36dp"
+                android:minWidth="0dp"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
+                android:text="@string/sym_bold"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnItalic"
+                android:layout_width="40dp"
+                android:layout_height="wrap_content"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:minHeight="36dp"
+                android:minWidth="0dp"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
+                android:text="@string/sym_italic"
+                android:textSize="16sp"
+                android:textStyle="italic" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnUnderline"
+                android:layout_width="40dp"
+                android:layout_height="wrap_content"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:minHeight="36dp"
+                android:minWidth="0dp"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
+                android:text="@string/sym_underline"
+                android:textSize="16sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnStrike"
+                android:layout_width="40dp"
+                android:layout_height="wrap_content"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:minHeight="36dp"
+                android:minWidth="0dp"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
+                android:text="@string/sym_strike"
+                android:textSize="16sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnFontSize"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:minHeight="36dp"
+                android:minWidth="0dp"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
+                android:text="@string/sym_font_size_initial"
+                android:textSize="14sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnUndo"
+                android:layout_width="40dp"
+                android:layout_height="wrap_content"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:contentDescription="@string/desc_undo"
+                android:minHeight="36dp"
+                android:minWidth="0dp"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
+                android:text="@string/sym_undo"
+                android:textSize="16sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnRedo"
+                android:layout_width="40dp"
+                android:layout_height="wrap_content"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:contentDescription="@string/desc_redo"
+                android:minHeight="36dp"
+                android:minWidth="0dp"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
+                android:text="@string/sym_redo"
+                android:textSize="16sp" />
+
+            <TextView
+                android:id="@+id/wordCountText"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:gravity="end"
+                android:maxLines="1"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textSize="12sp" />
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
@@ -76,7 +198,7 @@
                 android:layout_height="wrap_content"
                 style="@style/Widget.Material3.Button.TextButton"
                 android:minHeight="36dp"
-                android:text="A-" />
+                android:text="@string/sym_zoom_out" />
 
             <TextView
                 android:id="@+id/zoomLabel"
@@ -84,7 +206,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:gravity="center"
-                android:text="100%" />
+                />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnZoomIn"
@@ -92,7 +214,7 @@
                 android:layout_height="wrap_content"
                 style="@style/Widget.Material3.Button.TextButton"
                 android:minHeight="36dp"
-                android:text="A+" />
+                android:text="@string/sym_zoom_in" />
 
         </LinearLayout>
 

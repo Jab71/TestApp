@@ -49,10 +49,58 @@ fun sectionFor(updatedAt: Long, now: Long): Int {
     return if (sameMonth) 1 else 2
 }
 
+/** Strips HTML tags/entities from a stored body (preview/search). */
+fun plainText(htmlOrPlain: String): String {
+    var text = htmlOrPlain.replace(Regex("<[^>]*>"), " ")
+    text = text.replace("&nbsp;", " ")
+        .replace("&lt;", "<")
+        .replace("&gt;", ">")
+        .replace("&quot;", "\"")
+        .replace("&#39;", "'")
+        .replace("&amp;", "&")
+    return text.replace(Regex("\\s+"), " ").trim()
+}
+
+private fun pluralRu(count: Int, one: String, few: String, many: String): String {
+    val mod10 = count % 10
+    val mod100 = count % 100
+    return when {
+        mod10 == 1 && mod100 != 11 -> one
+        mod10 in 2..4 && mod100 !in 12..14 -> few
+        else -> many
+    }
+}
+
+fun wordCountLabel(text: String): String {
+    val count = plainText(text).split(Regex("\\s+")).count { it.isNotBlank() }
+    return "$count " + pluralRu(count, "слово", "слова", "слов")
+}
+
+/** Expands an empty/short selection to the surrounding word. */
+fun expandSelectionToWord(text: String, startIn: Int, endIn: Int): Pair<Int, Int> {
+    val lo = minOf(startIn, endIn).coerceIn(0, text.length)
+    val hi = maxOf(startIn, endIn).coerceIn(lo, text.length)
+    if (lo != hi) return Pair(lo, hi)
+    var s = lo
+    while (s > 0 && !text[s - 1].isWhitespace()) s--
+    var e = lo
+    while (e < text.length && !text[e].isWhitespace()) e++
+    return Pair(s, e)
+}
+
+fun lineStart(text: String, cursor: Int): Int {
+    val c = cursor.coerceIn(0, text.length)
+    if (c == 0) return 0
+    return text.lastIndexOf('\n', c - 1) + 1
+}
+
 fun displayTitle(note: TextNote): String {
     val title = note.title.trim()
     if (title.isNotEmpty()) return title
-    return note.body.lines().firstOrNull { it.isNotBlank() }?.trim() ?: "Untitled"
+    val firstPlain = note.body.lines()
+        .firstOrNull { plainText(it).isNotBlank() }
+        ?.let { plainText(it) }
+    return firstPlain ?: "Untitled"
 }
 
 /**
