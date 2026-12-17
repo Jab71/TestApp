@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Material 3 theme (day/night follows the firmware setting).
+     Colours come from the Material dynamic scheme applied in code. -->
+<resources>
+    <style name="Theme.TestApp" parent="Theme.Material3.DayNight.NoActionBar" />
+</resources>

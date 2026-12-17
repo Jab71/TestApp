@@ -1,9 +1,11 @@
 package com.example.testapp
 
-import android.app.Activity
 import android.app.AlertDialog
+import android.content.res.ColorStateList
 import android.content.Intent
 import android.content.SharedPreferences
+import android.text.Editable
+import android.text.TextWatcher
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -24,8 +26,15 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ListView
 import android.widget.ScrollView
-import android.widget.SearchView
 import android.widget.TextView
+import androidx.appcompat.app.AppCompatActivity
+import com.google.android.material.appbar.MaterialToolbar
+import com.google.android.material.card.MaterialCardView
+import com.google.android.material.color.DynamicColors
+import com.google.android.material.floatingactionbutton.FloatingActionButton
+import com.google.android.material.search.SearchBar
+import com.google.android.material.search.SearchView
+import com.google.android.material.snackbar.Snackbar
 import android.widget.Toast
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -51,7 +60,7 @@ internal fun saveTextNotes(prefs: SharedPreferences, notes: List<TextNote>) {
  * selection bar offers quick Edit (single) / Delete (any count).
  * Card entrances and presses animate with framework animators.
  */
-class MainActivity : Activity() {
+class MainActivity : AppCompatActivity() {
 
     private lateinit var prefs: SharedPreferences
     private lateinit var inflater: LayoutInflater
@@ -59,10 +68,10 @@ class MainActivity : Activity() {
     private val displayNotes = mutableListOf<TextNote>()
     private val selectedIds = mutableSetOf<String>()
 
-    private lateinit var countText: TextView
-    private lateinit var btnViewToggle: ImageButton
+    private lateinit var toolbar: MaterialToolbar
+    private lateinit var searchBar: SearchBar
     private lateinit var searchView: SearchView
-    private lateinit var selectionBar: LinearLayout
+    private lateinit var selectionBar: View
     private lateinit var selectedCountText: TextView
     private lateinit var btnEditSelected: Button
     private lateinit var emptyText: TextView
@@ -81,6 +90,7 @@ class MainActivity : Activity() {
     private var checkBadgeCache: Bitmap? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        DynamicColors.applyToActivityIfAvailable(this)
         super.onCreate(savedInstanceState)
         prefs = getSharedPreferences(NOTES_PREFS_NAME, MODE_PRIVATE)
         inflater = getSystemService(LAYOUT_INFLATER_SERVICE) as LayoutInflater
@@ -89,8 +99,8 @@ class MainActivity : Activity() {
         setContentView(R.layout.activity_main)
         applySystemBarInsets(findViewById(R.id.contentLayout))
 
-        countText = findViewById(R.id.countText)
-        btnViewToggle = findViewById(R.id.btnViewToggle)
+        toolbar = findViewById(R.id.toolbar)
+        searchBar = findViewById(R.id.searchBar)
         searchView = findViewById(R.id.searchView)
         selectionBar = findViewById(R.id.selectionBar)
         selectedCountText = findViewById(R.id.selectedCountText)
@@ -110,30 +120,30 @@ class MainActivity : Activity() {
             true
         }
 
-        findViewById<Button>(R.id.btnAdd).setOnClickListener {
+        findViewById<FloatingActionButton>(R.id.btnAdd).setOnClickListener {
             clearSelectionState()
             openEditor(UUID.randomUUID().toString())
         }
-        btnViewToggle.setOnClickListener {
+        toolbar.setNavigationOnClickListener {
             gridMode = !gridMode
             animateCards = true
             updateViewToggleIcon()
             refreshDisplay()
         }
-        findViewById<ImageButton>(R.id.btnSearchToggle).setOnClickListener {
-            toggleSearch()
-        }
-        searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
-            override fun onQueryTextSubmit(query: String?): Boolean {
-                currentQuery = query ?: ""
+        searchView.setupWithSearchBar(searchBar)
+        searchView.addTransitionListener { _, _, newState ->
+            searchVisible = newState == SearchView.TransitionState.SHOWN
+            if (newState == SearchView.TransitionState.HIDDEN) {
+                currentQuery = ""
                 refreshDisplay()
-                return true
             }
-
-            override fun onQueryTextChange(newText: String?): Boolean {
-                currentQuery = newText ?: ""
+        }
+        searchView.editText.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+            override fun afterTextChanged(s: Editable?) {
+                currentQuery = s?.toString() ?: ""
                 refreshDisplay()
-                return true
             }
         })
         btnEditSelected.setOnClickListener {
@@ -168,15 +178,10 @@ class MainActivity : Activity() {
     }
 
     private fun toggleSearch() {
-        searchVisible = !searchVisible
-        searchView.visibility = if (searchVisible) View.VISIBLE else View.GONE
         if (searchVisible) {
-            searchView.isIconified = false
-            searchView.requestFocus()
-        } else if (currentQuery.isNotEmpty()) {
-            currentQuery = ""
-            searchView.setQuery("", false)
-            refreshDisplay()
+            searchView.hide()
+        } else {
+            searchView.show()
         }
     }
 
@@ -186,7 +191,7 @@ class MainActivity : Activity() {
     }
 
     private fun updateViewToggleIcon() {
-        btnViewToggle.setImageResource(
+        toolbar.setNavigationIcon(
             if (gridMode) android.R.drawable.ic_menu_sort_by_size
             else android.R.drawable.ic_menu_gallery
         )
@@ -231,6 +236,7 @@ class MainActivity : Activity() {
     private fun confirmDeleteSelected() {
         if (selectedIds.isEmpty()) return
         val snapshot = selectedIds.toSet()
+        val snapshotNotes = notes.toList()
         AlertDialog.Builder(this)
             .setTitle(R.string.delete_title)
             .setMessage(getString(R.string.selected_count, snapshot.size))
@@ -241,7 +247,16 @@ class MainActivity : Activity() {
                 saveTextNotes(prefs, remaining)
                 clearSelectionState()
                 refreshDisplay()
-                Toast.makeText(this, R.string.note_deleted, Toast.LENGTH_SHORT).show()
+                Snackbar.make(
+                    findViewById<View>(R.id.contentLayout),
+                    R.string.note_deleted,
+                    Snackbar.LENGTH_LONG
+                ).setAction(R.string.undo_action) { _ ->
+                    notes.clear()
+                    notes.addAll(snapshotNotes)
+                    saveTextNotes(prefs, snapshotNotes)
+                    refreshDisplay()
+                }.show()
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
@@ -261,7 +276,7 @@ class MainActivity : Activity() {
         }
         displayNotes.clear()
         displayNotes.addAll(filtered)
-        countText.text = notesCountLabel(filtered.size)
+        toolbar.subtitle = notesCountLabel(filtered.size)
         adapter.notifyDataSetChanged()
 
         selectionBar.visibility = if (selectionMode) View.VISIBLE else View.GONE
@@ -281,7 +296,9 @@ class MainActivity : Activity() {
 
     private fun accentColor(): Int {
         accentColorCache?.let { return it }
-        val attrs = theme.obtainStyledAttributes(intArrayOf(android.R.attr.colorAccent))
+        val attrs = theme.obtainStyledAttributes(
+            intArrayOf(com.google.android.material.R.attr.colorPrimary)
+        )
         val color = try {
             attrs.getColor(0, Color.BLUE)
         } finally {
@@ -361,29 +378,19 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
         }
 
-        // Blue outline while selected: the accent-coloured frame
-        // padding shows as a 3dp border around the card.
-        val outer = FrameLayout(this).apply {
+        // MaterialCardView stroke is the selection outline (a border
+        // around the card edge), never a filled background.
+        val card = MaterialCardView(this).apply {
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 dp(168)
             )
-            setPadding(dp(3), dp(3), dp(3), dp(3))
-            setBackgroundColor(if (selected) accentColor() else Color.TRANSPARENT)
-        }
-        val card = FrameLayout(this).apply {
-            layoutParams = FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT,
-                FrameLayout.LayoutParams.MATCH_PARENT
+            radius = dp(16).toFloat()
+            cardElevation = dp(2).toFloat()
+            setStrokeWidth(if (selected) dp(3) else 0)
+            setStrokeColor(
+                ColorStateList.valueOf(if (selected) accentColor() else Color.TRANSPARENT)
             )
-            val attrs = theme.obtainStyledAttributes(
-                intArrayOf(android.R.attr.selectableItemBackground)
-            )
-            background = try {
-                attrs.getDrawable(0)
-            } finally {
-                attrs.recycle()
-            }
         }
         val preview = TextView(this).apply {
             text = note.body.ifBlank { note.title }
@@ -393,7 +400,6 @@ class MainActivity : Activity() {
             setPadding(dp(12), dp(12), dp(12), dp(12))
         }
         card.addView(preview)
-        outer.addView(card)
 
         val badge = android.widget.ImageView(this).apply {
             layoutParams = FrameLayout.LayoutParams(dp(28), dp(28)).apply {
@@ -403,8 +409,8 @@ class MainActivity : Activity() {
             setImageBitmap(checkBadgeBitmap())
             visibility = if (selected) View.VISIBLE else View.GONE
         }
-        outer.addView(badge)
-        cell.addView(outer)
+        card.addView(badge)
+        cell.addView(card)
 
         val title = TextView(this).apply {
             text = displayTitle(note)
@@ -474,8 +480,11 @@ class MainActivity : Activity() {
             val note = displayNotes[position]
             val selected = selectedIds.contains(note.id)
 
-            row.findViewById<FrameLayout>(R.id.noteBorder)
-                .setBackgroundColor(if (selected) accentColor() else Color.TRANSPARENT)
+            val noteCard = row.findViewById<MaterialCardView>(R.id.noteCard)
+            noteCard.setStrokeColor(
+                ColorStateList.valueOf(if (selected) accentColor() else Color.TRANSPARENT)
+            )
+            noteCard.strokeWidth = if (selected) dp(3) else 0
             val badge = row.findViewById<android.widget.ImageView>(R.id.noteBadge)
             if (selected) {
                 badge.setImageBitmap(checkBadgeBitmap())

@@ -1,9 +1,10 @@
 package com.example.testapp
 
-import android.app.Activity
 import android.app.AlertDialog
 import android.content.SharedPreferences
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.Menu
 import android.view.MenuItem
 import android.view.MotionEvent
@@ -12,6 +13,9 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
+import com.google.android.material.appbar.MaterialToolbar
+import com.google.android.material.color.DynamicColors
 import java.util.UUID
 import kotlin.math.roundToInt
 
@@ -21,7 +25,7 @@ import kotlin.math.roundToInt
  * A-/A+ buttons and pinch-to-zoom via ScaleGestureDetector.
  * The per-note scale factor is persisted with the note.
  */
-class EditorActivity : Activity() {
+class EditorActivity : AppCompatActivity() {
 
     private lateinit var prefs: SharedPreferences
     private lateinit var noteId: String
@@ -34,12 +38,17 @@ class EditorActivity : Activity() {
     private var deleted: Boolean = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        DynamicColors.applyToActivityIfAvailable(this)
         super.onCreate(savedInstanceState)
         prefs = getSharedPreferences(NOTES_PREFS_NAME, MODE_PRIVATE)
         noteId = intent.getStringExtra(EXTRA_ID) ?: UUID.randomUUID().toString()
 
         setContentView(R.layout.activity_editor)
         applySystemBarInsets(findViewById(R.id.contentLayout))
+
+        val toolbar = findViewById<MaterialToolbar>(R.id.toolbar)
+        setSupportActionBar(toolbar)
+        toolbar.setNavigationOnClickListener { onBackPressed() }
 
         titleInput = findViewById(R.id.titleInput)
         bodyInput = findViewById(R.id.bodyInput)
@@ -50,6 +59,16 @@ class EditorActivity : Activity() {
         bodyInput.setText(existing?.body ?: "")
         currentScale = (existing?.scale ?: 1.0f).coerceIn(MIN_SCALE, MAX_SCALE)
         applyScale()
+        toolbar.title = titleInput.text.toString().trim()
+            .ifEmpty { getString(R.string.app_name) }
+        titleInput.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+            override fun afterTextChanged(s: Editable?) {
+                toolbar.title = s?.toString()?.trim()?.ifEmpty { getString(R.string.app_name) }
+                    ?: getString(R.string.app_name)
+            }
+        })
 
         findViewById<Button>(R.id.btnZoomOut).setOnClickListener {
             setScale(currentScale - 0.1f)
