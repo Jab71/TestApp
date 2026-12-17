@@ -19,8 +19,8 @@ android {
         applicationId "com.example.testapp"
         minSdk 21
         targetSdk 35
-        versionCode 1
-        versionName "1.0"
+        versionCode 2
+        versionName "1.1"
     }
 
     signingConfigs {
@@ -51,6 +51,8 @@ android {
 }
 
 dependencies {
-    // Intentionally EMPTY: pure framework code (android.app.Activity,
+    // Pure framework runtime code (android.app.Activity,
     // android.widget.*). No AndroidX, no Material, no Compose.
+    // JUnit is test-only and never ships in the APK.
+    testImplementation 'junit:junit:4.13.2'
 }
